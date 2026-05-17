@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بوابة الأردن السياحية التفاعلية</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: #0d1117;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            padding: 10px;
+        }
+
+        /* حاوية التطبيق الرئيسية */
+        .app-container {
+            display: flex;
+            width: 95vw;
+            height: 90vh;
+            background: rgba(22, 27, 34, 0.85);
+            border-radius: 30px;
+            overflow: hidden;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+        }
+
+        /* القائمة */
+        .sidebar {
+            width: 30%;
+            background: rgba(13, 17, 23, 0.7);
+            border-left: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            overflow-y: auto;
+        }
+
+        .sidebar h2 {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: #f59e0b;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        /* أزرار المعالم */
+        .tab-btn {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            color: #c9d1d9;
+            padding: 16px 20px;
+            border-radius: 16px;
+            cursor: pointer;
+            text-align: right;
+            font-size: 1.05rem;
+            font-weight: 600;
+            transition: 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .tab-btn:hover {
+            background: rgba(245, 158, 11, 0.1);
+            color: #fff;
+            border-color: rgba(245, 158, 11, 0.4);
+            transform: translateX(-5px);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #0d1117;
+            font-weight: 800;
+            border: none;
+            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.3);
+        }
+
+        /* منطقة العرض */
+        .content-area {
+            width: 70%;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 60px;
+            background-size: cover;
+            background-position: center;
+            transition: background-image 0.6s ease-in-out;
+        }
+
+        .content-area::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                to top,
+                rgba(13, 17, 23, 0.95) 20%,
+                rgba(13, 17, 23, 0.3) 60%,
+                transparent 100%
+            );
+            z-index: 1;
+        }
+
+        .details {
+            position: relative;
+            z-index: 2;
+            max-width: 750px;
+            transform: translateY(20px);
+            opacity: 0;
+            animation: fadeInUp 0.6s forwards 0.2s;
+        }
+
+        @keyframes fadeInUp {
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .details h1 {
+            font-size: 3.5rem;
+            font-weight: 900;
+            margin-bottom: 8px;
+            text-shadow: 0 4px 12px rgba(0,0,0,0.5);
+        }
+
+        .location {
+            color: #f59e0b;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: inline-block;
+            background: rgba(245, 158, 11, 0.15);
+            padding: 4px 14px;
+            border-radius: 50px;
+        }
+
+        .description {
+            font-size: 1.2rem;
+            color: #e2e8f0;
+            line-height: 1.8;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.4);
+        }
+
+        /* scrollbar */
+        .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+        }
+
+        /* الحقوق */
+        .footer-rights {
+            position: fixed;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 10px 18px;
+            border-radius: 18px;
+            background: rgba(13, 17, 23, 0.75);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.06);
+            text-align: center;
+            z-index: 999;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+        }
+
+        .footer-rights p {
+            margin: 0;
+            font-size: 0.82rem;
+            color: #c9d1d9;
+            line-height: 1.6;
+        }
+
+        .footer-rights p:last-child {
+            color: #f59e0b;
+            font-weight: 700;
+        }
+
+        /* الهواتف */
+        @media (max-width: 900px) {
+
+            body {
+                align-items: flex-start;
+                overflow-y: auto;
+            }
+
+            .app-container {
+                flex-direction: column;
+                width: 100%;
+                height: auto;
+                border-radius: 22px;
+            }
+
+            .sidebar {
+                width: 100%;
+                max-height: 320px;
+                border-left: none;
+                border-bottom: 1px solid rgba(255,255,255,0.05);
+            }
+
+            .content-area {
+                width: 100%;
+                min-height: 500px;
+                padding: 25px;
+            }
+
+            .details h1 {
+                font-size: 2rem;
+            }
+
+            .description {
+                font-size: 1rem;
+                line-height: 1.9;
+            }
+
+            .tab-btn {
+                font-size: 0.95rem;
+                padding: 14px 16px;
+            }
+
+            .footer-rights {
+                position: relative;
+                left: auto;
+                bottom: auto;
+                transform: none;
+                width: calc(100% - 20px);
+                margin: 15px auto;
+            }
+        }
+
+        @media (max-width: 480px) {
+
+            .content-area {
+                min-height: 420px;
+                padding: 20px;
+            }
+
+            .details h1 {
+                font-size: 1.7rem;
+            }
+
+            .description {
+                font-size: 0.92rem;
+            }
+
+            .tab-btn {
+                font-size: 0.88rem;
+                padding: 12px 14px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <div class="sidebar">
+
+        <h2>🇯🇴 معالم الأردن</h2>
+
+        <button class="tab-btn active" onclick="showMonument(0, this)">البتراء <span>←</span></button>
+
+        <button class="tab-btn" onclick="showMonument(1, this)">مدينة جرش الأثرية <span>←</span></button>
+
+        <button class="tab-btn" onclick="showMonument(2, this)">وادي رم <span>←</span></button>
+
+        <button class="tab-btn" onclick="showMonument(3, this)">المدرج الروماني وجبل القلعة <span>←</span></button>
+
+        <button class="tab-btn" onclick="showMonument(4, this)">البحر الميت <span>←</span></button>
+
+        <button class="tab-btn" onclick="showMonument(5, this)">قلعة عجلون <span>←</span></button>
+
+        <button class="tab-btn" onclick="showMonument(6, this)">أم قيس <span>←</span></button>
+
+        <button class="tab-btn" onclick="showMonument(7, this)">حمامات ماعين <span>←</span></button>
+
+        <button class="tab-btn" onclick="showMonument(8, this)">المغطس <span>←</span></button>
+
+    </div>
+
+    <div class="content-area" id="contentArea">
+
+        <div class="details" id="detailsBox">
+
+            <h1 id="mTitle">البتراء</h1>
+
+            <span class="location" id="mLocation">معان، جنوب الأردن</span>
+
+            <p class="description" id="mDesc">
+                إحدى عجائب الدنيا السبع الجديدة. مدينة كاملة نحتها الأنباط العرب في الصخور الوردية قبل أكثر من 2000 عام.
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- الحقوق -->
+<div class="footer-rights">
+    <p>جميع الحقوق محفوظة لدى الطالبة رغد أحمد أبو محفوظ © 2026</p>
+    <p>تم التطوير بكل حب في الأردن 🇯🇴</p>
+    <p>مدرسة الخالدية الثانوية للبنات </p>
+</div>
+
+<script>
+
+const monumentsData = [
+
+{
+title: "البتراء",
+location: "معان، جنوب الأردن",
+desc: "إحدى عجائب الدنيا السبع الجديدة. مدينة كاملة نحتها الأنباط العرب في الصخور الوردية قبل أكثر من 2000 عام.",
+img: "https://th.bing.com/th/id/R.444e88ad226e91f295fe8742420ad94c?rik=hUz68ULcimkUhw&riu=http%3a%2f%2f1.bp.blogspot.com%2f-g7DDUn7DJrk%2fUmLGY9B6cQI%2fAAAAAAAABAY%2fn9P9hW8q0HA%2fs640%2f%d8%a7%d9%84%d8%a8%d8%aa%d8%b1%d8%a7%d8%a1.jpg&ehk=fUEuSL4JryQsFipHKKDY8cknZWLflBBIl%2fkumgFTTcM%3d&risl=&pid=ImgRaw&r=0"
+},
+
+{
+title: "مدينة جرش الأثرية",
+location: "جرش، شمال الأردن",
+desc: "واحدة من أكبر المدن الرومانية المحافظ على آثارها في العالم.",
+img: "https://www.assawsana.com/portal/image/imgid412205.jpg"
+},
+
+{
+title: "وادي رم",
+location: "العقبة، جنوب الأردن",
+desc: "يُعرف بوادي القمر ويتميز بطبيعته الصحراوية الساحرة.",
+img: "https://www.tourismjo.com/wp-content/uploads/2021/04/14160998341_81ef841036_h.jpeg"
+}
+
+];
+
+const contentArea = document.getElementById('contentArea');
+const detailsBox = document.getElementById('detailsBox');
+
+contentArea.style.backgroundImage = `url('${monumentsData[0].img}')`;
+
+function showMonument(index, btn) {
+
+document.querySelectorAll('.tab-btn').forEach(
+b => b.classList.remove('active')
+);
+
+btn.classList.add('active');
+
+detailsBox.style.animation = 'none';
+detailsBox.offsetHeight;
+detailsBox.style.animation = 'fadeInUp 0.6s forwards';
+
+const data = monumentsData[index];
+
+contentArea.style.backgroundImage = `url('${data.img}')`;
+
+document.getElementById('mTitle').textContent = data.title;
+
+document.getElementById('mLocation').textContent = data.location;
+
+document.getElementById('mDesc').textContent = data.desc;
+}
+
+</script>
+
+</body>
+</html>
